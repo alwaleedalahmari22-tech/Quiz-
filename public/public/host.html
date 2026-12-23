@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>المقدم</title>
+<style>
+ body{font-family:sans-serif;text-align:center;background:#111;color:#fff;margin:0;padding:20px}
+ button{font-size:26px;padding:16px 32px;border-radius:14px;border:0;background:#f5c542;font-weight:bold}
+ #q{font-size:34px;margin:20px}
+ .opt{display:inline-block;margin:8px 14px;font-size:26px}
+ #key{color:#7CFC8A;font-size:22px}
+ #win{color:#f5c542;font-size:32px}
+</style>
+</head>
+<body>
+<button onclick="s.emit('next')">السؤال التالي</button>
+<div id="q"></div>
+<div id="opts"></div>
+<p id="key"></p>
+<p id="win"></p>
+<h3>اللاعبون</h3>
+<div id="board"></div>
+<script src="/socket.io/socket.io.js"></script>
+<script>
+const s = io();
+s.emit('host');
+s.on('question', d => {
+  document.getElementById('q').textContent = d.n + ') ' + d.q;
+  document.getElementById('opts').innerHTML = d.options.map(o => '<span class="opt">' + o + '</span>').join('');
+  document.getElementById('win').textContent = '';
+});
+s.on('answerKey', a => { document.getElementById('key').textContent = 'الجواب الصحيح: ' + a; });
+s.on('winner', d => { document.getElementById('win').textContent = 'الفائز: ' + d.name; });
+s.on('end', () => { document.getElementById('q').textContent = 'خلصت الأسئلة'; });
+s.on('board', b => {
+  document.getElementById('board').innerHTML = b.map(p => '<p>' + p.name + ': ' + p.score + '</p>').join('');
+});
+</script>
+</body>
+</html>
