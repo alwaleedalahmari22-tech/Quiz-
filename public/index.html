@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>من سيربح المليون مع الوليد</title>
+<style>
+ body{font-family:sans-serif;text-align:center;background:#0b3d2e;color:#fff;margin:0;padding:16px}
+ input,button{font-size:20px;padding:14px;border-radius:12px;border:0;margin:6px;width:90%;max-width:420px}
+ button{background:#f5c542;font-weight:bold}
+ button:disabled{opacity:.35}
+</style>
+</head>
+<body>
+<div id="join"><h1> من سيربح المليون مع الوليد </h1><input id="name" placeholder="اكتب اسمك"><br><button onclick="go()">ادخل</button></div>
+<div id="game" hidden>
+ <h2 id="q">انتظر السؤال...</h2>
+ <div id="opts"></div>
+ <h2 id="msg"></h2>
+ <div id="board"></div>
+</div>
+<script src="/socket.io/socket.io.js"></script>
+<script>
+const s = io();
+function lock(){ document.querySelectorAll('#opts button').forEach(b => b.disabled = true); }
+function go(){
+  const n = document.getElementById('name').value.trim();
+  if(!n) return;
+  s.emit('join', n);
+  document.getElementById('join').hidden = true;
+  document.getElementById('game').hidden = false;
+}
+s.on('question', d => {
+  document.getElementById('q').textContent = d.n + ') ' + d.q;
+  document.getElementById('msg').textContent = '';
+  const o = document.getElementById('opts'); o.innerHTML = '';
+  d.options.forEach((t, i) => {
+    const b = document.createElement('button');
+    b.textContent = t;
+    b.onclick = () => s.emit('answer', i);
+    o.appendChild(b);
+  });
+});
+s.on('wrong', () => { document.getElementById('msg').textContent = 'غلط، انتظر السؤال الجاي'; lock(); });
+s.on('winner', d => { document.getElementById('msg').textContent = 'الفائز: ' + d.name + ' (' + d.answer + ')'; lock(); });
+s.on('end', () => { document.getElementById('q').textContent = 'خلصت الأسئلة!'; document.getElementById('opts').innerHTML = ''; });
+s.on('board', b => {
+  document.getElementById('board').innerHTML = b.map(p => '<p>' + p.name + ': ' + p.score + '</p>').join('');
+});
+</script>
+</body>
+</html>
